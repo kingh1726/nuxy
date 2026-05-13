@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编程错题本</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>📝 编程错题本</h1>
+                    <p>记录每一次错误，成就更好的自己</p>
+                </div>
+                <div class="header-buttons">
+                    <div id="streakDisplay"></div>
+                    <button id="achievementsBtn" class="btn btn-secondary" onclick="app.showAchievementsModal()">🏆 成就</button>
+                    <button id="helpBtn" class="btn btn-secondary" onclick="app.showHelp()">⌨️ 快捷键</button>
+                    <button id="themeToggle" class="theme-btn" onclick="app.toggleTheme()">🌙</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="add">添加错题</button>
+            <button class="tab-btn" data-tab="search">查询错题</button>
+            <button class="tab-btn" data-tab="review">错题复习</button>
+            <button class="tab-btn" data-tab="manage">管理错题</button>
+            <button class="tab-btn" data-tab="collections">收藏夹</button>
+            <button class="tab-btn" data-tab="paths">学习路线</button>
+            <button class="tab-btn" data-tab="tags">标签</button>
+            <button class="tab-btn" data-tab="pomodoro">番茄钟</button>
+            <button class="tab-btn" data-tab="calendar">学习日历</button>
+            <button class="tab-btn" data-tab="plan">学习计划</button>
+            <button class="tab-btn" data-tab="statistics">数据统计</button>
+            <button class="tab-btn" data-tab="history">学习记录</button>
+        </nav>
+
+        <main>
+            <!-- 添加错题 -->
+            <section id="add" class="tab-content active">
+                <div class="card">
+                    <h2>添加新错题</h2>
+                    <form id="addForm">
+                        <div class="form-group">
+                            <label>题干</label>
+                            <textarea name="question" placeholder="请输入错题题干..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>你的错误答案</label>
+                            <textarea name="wrongAnswer" placeholder="请输入你的错误答案..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>正确答案</label>
+                            <textarea name="correctAnswer" placeholder="请输入正确答案..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>错误原因</label>
+                            <textarea name="reason" placeholder="请分析错误原因..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>分类</label>
+                            <select name="category" required>
+                                <option value="">请选择分类</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="C++">C++</option>
+                                <option value="算法">算法</option>
+                                <option value="数据库">数据库</option>
+                                <option value="网络">网络</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>难度</label>
+                            <div class="difficulty-options">
+                                <label><input type="radio" name="difficulty" value="easy" checked> 简单</label>
+                                <label><input type="radio" name="difficulty" value="medium"> 中等</label>
+                                <label><input type="radio" name="difficulty" value="hard"> 困难</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">添加错题</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 查询错题 -->
+            <section id="search" class="tab-content">
+                <div class="card">
+                    <h2>查询错题</h2>
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="搜索关键词...">
+                        <select id="categoryFilter">
+                            <option value="">全部分类</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="C++">C++</option>
+                            <option value="算法">算法</option>
+                            <option value="数据库">数据库</option>
+                            <option value="网络">网络</option>
+                            <option value="其他">其他</option>
+                        </select>
+                        <button id="searchBtn" class="btn btn-secondary">搜索</button>
+                    </div>
+                    <div id="searchResults"></div>
+                </div>
+            </section>
+
+            <!-- 错题复习 -->
+            <section id="review" class="tab-content">
+                <div class="card">
+                    <h2>错题复习</h2>
+                    <div id="dailyGoalProgress" class="daily-goal"></div>
+                    <div class="review-stats">
+                        <span>剩余错题: <strong id="remainingCount">0</strong></span>
+                        <span>已复习: <strong id="reviewedCount">0</strong></span>
+                        <span>正确率: <strong id="accuracy">0%</strong></span>
+                    </div>
+                    <div id="reviewArea">
+                        <div class="no-data">请先添加错题开始复习</div>
+                    </div>
+                    <div class="review-actions">
+                        <button id="startReview" class="btn btn-primary">开始复习</button>
+                        <button id="startSpacedReview" class="btn btn-secondary" onclick="app.startSpacedReview()">📅 艾宾浩斯复习</button>
+                        <button id="resetReview" class="btn btn-secondary">重新开始</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 管理错题 -->
+            <section id="manage" class="tab-content">
+                <div class="card">
+                    <h2>管理错题集</h2>
+                    <div class="manage-stats">
+                        <span>错题总数: <strong id="totalCount">0</strong></span>
+                        <div class="manage-actions">
+                            <button id="exportBtn" class="btn btn-secondary" onclick="app.exportNotes()">导出数据</button>
+                            <label class="btn btn-secondary import-btn">
+                                导入数据
+                                <input type="file" accept=".json" onchange="app.importNotes(this.files[0])" style="display: none;">
+                            </label>
+                            <button id="selectAllBtn" class="btn btn-secondary" onclick="app.toggleSelectAll()">全选</button>
+                            <button id="batchDeleteBtn" class="btn btn-danger" onclick="app.batchDelete()">批量删除</button>
+                            <button id="clearAll" class="btn btn-danger">清空全部</button>
+                        </div>
+                    </div>
+                    <div id="manageList"></div>
+                </div>
+            </section>
+
+            <!-- 收藏夹 -->
+            <section id="collections" class="tab-content">
+                <div class="card">
+                    <h2>收藏夹管理</h2>
+                    <div class="create-section">
+                        <input type="text" id="newCollectionName" placeholder="收藏夹名称">
+                        <input type="text" id="newCollectionDesc" placeholder="描述（可选）">
+                        <button class="btn btn-primary" onclick="app.createCollectionFromInput()">创建收藏夹</button>
+                    </div>
+                    <div id="collectionsList"></div>
+                </div>
+            </section>
+
+            <!-- 学习路线 -->
+            <section id="paths" class="tab-content">
+                <div class="card">
+                    <h2>学习路线</h2>
+                    <div class="create-section">
+                        <input type="text" id="newPathName" placeholder="路线名称">
+                        <input type="text" id="newPathDesc" placeholder="描述（可选）">
+                        <button class="btn btn-primary" onclick="app.createPathFromInput()">创建路线</button>
+                    </div>
+                    <div id="learningPathsList"></div>
+                </div>
+            </section>
+
+            <!-- 标签 -->
+            <section id="tags" class="tab-content">
+                <div class="card">
+                    <h2>标签管理</h2>
+                    <div id="tagsList"></div>
+                </div>
+            </section>
+
+            <!-- 番茄钟 -->
+            <section id="pomodoro" class="tab-content">
+                <div class="card">
+                    <h2>🍅 番茄钟</h2>
+                    <div id="pomodoroContainer"></div>
+                </div>
+            </section>
+
+            <!-- 学习日历 -->
+            <section id="calendar" class="tab-content">
+                <div class="card">
+                    <h2>📅 学习日历</h2>
+                    <div id="studyCalendar"></div>
+                </div>
+            </section>
+
+            <!-- 学习计划 -->
+            <section id="plan" class="tab-content">
+                <div class="card">
+                    <h2>📋 学习计划</h2>
+                    <div id="studyPlanContainer"></div>
+                </div>
+            </section>
+
+            <!-- 学习记录 -->
+            <section id="history" class="tab-content">
+                <div class="card">
+                    <h2>学习记录</h2>
+                    <div id="historyList"></div>
+                </div>
+            </section>
+
+            <!-- 数据统计 -->
+            <section id="statistics" class="tab-content">
+                <div class="card">
+                    <h2>数据统计</h2>
+                    <div id="statisticsContent"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 详情弹窗 -->
+        <div id="detailModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- 编辑弹窗 -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>编辑错题</h3>
+                <form id="editForm">
+                    <input type="hidden" name="id">
+                    <div class="form-group">
+                        <label>题干</label>
+                        <textarea name="question" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>你的错误答案</label>
+                        <textarea name="wrongAnswer" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>正确答案</label>
+                        <textarea name="correctAnswer" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>错误原因</label>
+                        <textarea name="reason" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select name="category" required>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="C++">C++</option>
+                            <option value="算法">算法</option>
+                            <option value="数据库">数据库</option>
+                            <option value="网络">网络</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>难度</label>
+                        <div class="difficulty-options">
+                            <label><input type="radio" name="difficulty" value="easy"> 简单</label>
+                            <label><input type="radio" name="difficulty" value="medium"> 中等</label>
+                            <label><input type="radio" name="difficulty" value="hard"> 困难</label>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                        <button type="button" id="cancelEdit" class="btn btn-secondary">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 帮助弹窗 -->
+        <div id="helpModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="helpContent"></div>
+            </div>
+        </div>
+
+        <!-- 关联管理弹窗 -->
+        <div id="relationModal" class="modal">
+            <div class="modal-content modal-lg">
+                <span class="close">&times;</span>
+                <div id="relationModalBody"></div>
+            </div>
+        </div>
+
+        <!-- 标签管理弹窗 -->
+        <div id="tagModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="tagModalBody"></div>
+            </div>
+        </div>
+
+        <!-- 成就弹窗 -->
+        <div id="achievementsModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>🏆 成就一览</h3>
+                <div id="achievementsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
